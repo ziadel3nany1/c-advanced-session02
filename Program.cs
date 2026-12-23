@@ -14,7 +14,35 @@
             }
             return result;
         }
-        
+
+        static void PrintReport(List<Product> products , Action<Product> print)
+        {
+            foreach (Product product in products)
+            {
+                print(product);
+            }
+        }
+        static List<string> TransformProducts(List<Product> products, Func<Product, string> func)
+        {
+            List<string> result = new List<string>();
+            foreach (Product product in products)
+            {
+                result.Add(func(product));
+            }
+            return result;
+        }
+        static List<Product> FilterProducts(List<Product> products , Predicate<Product> condition)
+        {
+            List<Product> result = new List<Product> ();
+            foreach (Product product in products)
+            {
+                if (condition(product))
+                {
+                    result.Add(product);
+                }
+            }
+            return result;
+        }
         static void Main()
         {
             List<Product> catalog = new()
@@ -61,11 +89,49 @@
             List<Product> clothing = SearchProducts(
                 catalog, x => x.Category == "Clothing" && x.Price < 100
             );
-            foreach (Product x in inStock)
+            foreach (Product x in clothing)
             {
                 Console.WriteLine($"{x.Name} - {x.Price}# - (Stock : {x.Stock})");
             }
             #endregion
+
+            #region Task 03 : Custom Report Generator
+            Console.WriteLine("\n---Short Report---");
+            PrintReport(catalog, x => {
+                Console.WriteLine($"{x.Name} - {x.Price}$");
+            });
+
+            Console.WriteLine("\n---Detailed Report---");
+            PrintReport(catalog, x => {
+                Console.WriteLine($"[{x.Category}] {x.Name} | Price : {x.Price} $ | Stock : {x.Stock}");
+            });
+
+            Console.WriteLine("\n---Summary List---");
+            List<string> summaryList = TransformProducts(catalog, x => $"{x.Name} ({x.Price}$)");
+            foreach(string str in summaryList)
+            {
+                Console.WriteLine(str);
+            }
+
+            Console.WriteLine("\n---Price Lable---");
+            List<string> priceLables = TransformProducts(catalog, x => x.Name + " : " + (x.Price > 100 ? "Expensive" : "Affordable"));
+            foreach (string str in summaryList)
+            {
+                Console.WriteLine(str);
+            }
+
+            Console.WriteLine("\n---Low-Stock Alert---");
+
+            List<Product> lowStock = FilterProducts(
+                catalog, p => p.Stock < 20);
+
+            foreach (Product p in lowStock)
+            {
+                Console.WriteLine(
+                    $"[LOW STOCK] {p.Name}: only {p.Stock} left!");
+            }
+            #endregion
+
         }
     }
 }
